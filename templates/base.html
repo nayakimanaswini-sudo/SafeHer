@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeHer - {% block title %}Women Safety Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="{{ '/dashboard' if session.get('user_id') and session.get('role') != 'admin'
+               else '/admin/dashboard' if session.get('role') == 'admin'
+               else '/' }}" class="logo">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        SafeHer
+    </a>
+
+    <div class="nav-links">
+        {% if session.get('user_id') %}
+            {% if session.get('role') == 'admin' %}
+                <a href="/admin/dashboard">Dashboard</a>
+                <a href="/admin/crimes">Review Crimes</a>
+                <a href="/auth/logout" class="btn-login">Logout</a>
+            {% else %}
+                <a href="/dashboard">Dashboard</a>
+                <a href="/auth/profile">Profile</a>
+                <a href="/auth/logout" class="btn-login">Logout</a>
+            {% endif %}
+        {% else %}
+            <a href="/#features-section" class="btn-features"
+               onclick="if(window.location.pathname=='/'){event.preventDefault();var el=document.getElementById('features-section');if(el)el.scrollIntoView({behavior:'smooth'});}">
+                Features
+            </a>
+            <a href="/auth/login"    class="btn-register">Login</a>
+            <a href="/auth/register" class="btn-login">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- Toast container -->
+<div id="toast-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="toast {{ category }}">
+                {% if category == 'success' %}✅
+                {% elif category == 'error' %}❌
+                {% else %}ℹ️{% endif %}
+                <span>{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+    <p>© 2026 SafeHer. Empowering women's safety through technology. 💗</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+    // Auto-dismiss toasts
+    document.querySelectorAll('.toast').forEach(function(t) {
+        setTimeout(function() {
+            t.style.animation = 'fadeOut 0.4s ease forwards';
+            setTimeout(function() { t.remove(); }, 400);
+        }, 4000);
+    });
+
+    // Global showToast
+    function showToast(message, type) {
+        type = type || 'info';
+        var icons = { success:'✅', error:'❌', info:'ℹ️' };
+        var div = document.createElement('div');
+        div.className = 'toast ' + type;
+        div.innerHTML = (icons[type]||'ℹ️') + ' <span>' + message + '</span>';
+        document.getElementById('toast-container').appendChild(div);
+        setTimeout(function() {
+            div.style.animation = 'fadeOut 0.4s ease forwards';
+            setTimeout(function() { div.remove(); }, 400);
+        }, 4000);
+    }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
